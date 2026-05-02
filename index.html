@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI Pulse — AI News & Post Creator</title>
+<meta name="description" content="AI Pulse fetches real AI news and lets you create branded social media posts instantly.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0D0D0D;--surface:#1A1A1A;--border:#272727;--accent:#6C63FF;--accent2:#00D4AA;--text:#F0F0F0;--muted:#888}
+body.light{--bg:#F5F5F5;--surface:#FFF;--border:#E0E0E0;--text:#111;--muted:#666}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;background:rgba(13,13,13,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px}
+.live-badge{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;color:#00D4AA;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#00D4AA;animation:livepulse 1.5s infinite}@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.last-updated{font-size:.65rem;color:var(--muted);margin-left:4px}
+body.light .nav{background:rgba(255,255,255,.9)}
+.nav-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;background:linear-gradient(135deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-center{flex:1;display:flex;justify-content:center}
+.nav select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-family:inherit;font-size:.85rem;cursor:pointer;min-width:200px}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.nav-btn{width:38px;height:38px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.nav-btn:hover{border-color:var(--accent);transform:scale(1.05)}
+.nav-btn svg{width:18px;height:18px}
+@keyframes spin{to{transform:rotate(360deg)}}.spinning svg{animation:spin 1s linear infinite}
+.main{padding:76px 20px 40px;max-width:1400px;margin:0 auto;display:flex;gap:24px}
+.feed{flex:3;min-width:0}.creator{flex:2;min-width:320px;position:sticky;top:76px;align-self:flex-start;max-height:calc(100vh - 90px);overflow-y:auto}
+.search-bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:inherit;font-size:.85rem}
+.search-bar input:focus{outline:none;border-color:var(--accent)}
+.pills{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:.78rem;cursor:pointer;font-weight:500;transition:all .15s;font-family:inherit}
+.pill:hover,.pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.badge{padding:3px 10px;border-radius:12px;font-size:.7rem;font-weight:600;color:#fff}
+.badge-nt{background:#00C896}.badge-nm{background:#4A9EFF}.badge-up{background:#9B6FFF}.badge-ft{background:#FF9500}.badge-rs{background:#FF4757}.badge-ac{background:#FF2D78}
+.card-company{font-size:.75rem;color:var(--muted)}
+.card-source{font-size:.65rem;color:var(--accent2);margin-top:2px;opacity:.8}
+.card-title{font-size:1rem;font-weight:700;margin:6px 0}
+.card-desc{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.card-unique{border-left:3px solid var(--accent);background:rgba(108,99,255,.08);border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:10px}
+.card-unique small{text-transform:uppercase;font-size:.65rem;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.card-unique p{font-size:.8rem;margin-top:4px;line-height:1.4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.06);font-size:.72rem;color:var(--muted);border:1px solid var(--border)}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.card-bottom a{font-size:.75rem;color:var(--accent);text-decoration:none}
+.card-bottom a:hover{text-decoration:underline}
+.card-btns{display:flex;gap:6px}
+.btn{padding:8px 16px;border-radius:8px;border:none;font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s,transform .15s}
+.btn:hover{opacity:.85}.btn:active{transform:scale(.97)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.skel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;min-height:280px}
+.skel-line{height:12px;background:var(--border);border-radius:6px;margin-bottom:10px;animation:pulse 1.5s infinite}
+.skel-line.w60{width:60%}.skel-line.w80{width:80%}.skel-line.w40{width:40%}.skel-line.w100{width:100%}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.panel h2{font-size:1.1rem;font-weight:700;margin-bottom:4px;padding-bottom:8px;border-bottom:2px solid var(--accent)}
+.panel label{display:block;font-size:.78rem;color:var(--muted);margin:12px 0 4px;font-weight:500}
+.panel input[type=text],.panel input[type=password]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:.85rem}
+.panel input:focus{outline:none;border-color:var(--accent)}
+.plat-btns{display:flex;gap:8px;margin:10px 0}
+.plat-btn{flex:1;padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.75rem;font-weight:600;font-family:inherit;transition:all .15s;min-height:44px}
+.plat-btn:hover{border-color:var(--accent)}.plat-btn.active{border-color:var(--accent);background:rgba(108,99,255,.1)}
+.plat-btn svg{width:22px;height:22px}
+.tmpl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.tmpl-box{height:48px;border-radius:8px;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:600;text-align:center;padding:4px;transition:all .15s}
+.tmpl-box:hover,.tmpl-box.active{border-color:var(--accent)}
+.colors{display:flex;gap:8px;margin:8px 0}
+.cswatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s}
+.cswatch:hover,.cswatch.active{border-color:#fff;transform:scale(1.15)}
+.preview-wrap{margin:16px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#111}
+.preview-card{padding:24px;position:relative;overflow:hidden}
+.preview-card .p-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.preview-card .p-logo{width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.preview-card .p-logo img{width:100%;height:100%;object-fit:cover}
+.preview-card .p-brand{text-align:right;font-size:.75rem}
+.preview-card .p-brand b{display:block;font-size:.85rem}
+.preview-card .p-emoji{font-size:2.5rem;text-align:center;margin:8px 0}
+.preview-card .p-title{font-size:1.3rem;font-weight:800;text-align:center;margin:8px 0}
+.preview-card .p-desc{font-size:.8rem;text-align:center;color:var(--muted);margin-bottom:12px}
+.preview-card .p-feats{list-style:none;margin:10px auto;max-width:280px}
+.preview-card .p-feats li{font-size:.78rem;padding:4px 0;display:flex;align-items:center;gap:6px}
+.preview-card .p-feats li::before{content:"✦";color:var(--accent)}
+.preview-card .p-quote{font-style:italic;font-size:.78rem;text-align:center;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.preview-card .p-footer{display:flex;justify-content:space-between;margin-top:14px;font-size:.65rem;color:var(--muted)}
+.export-btns{display:flex;gap:8px;flex-wrap:wrap}
+.export-btns .btn{flex:1;justify-content:center;min-width:100px}
+.tips{margin-top:16px;padding:14px;border-radius:10px;background:rgba(108,99,255,.06);border:1px solid rgba(108,99,255,.15);font-size:.78rem;color:var(--muted);line-height:1.6}
+.tips b{color:var(--text)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:420px;width:90%;text-align:center}
+.modal h2{margin-bottom:6px;font-size:1.2rem}
+.modal p{font-size:.82rem;color:var(--muted);margin-bottom:18px}
+.modal input{width:100%;margin-bottom:14px}
+.modal a{font-size:.78rem;color:var(--accent);display:inline-block;margin-top:8px}
+.error-bar{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:#FF4757;color:#fff;padding:12px 24px;border-radius:10px;z-index:150;display:flex;align-items:center;gap:12px;font-size:.85rem;max-width:90%;box-shadow:0 4px 20px rgba(255,71,87,.3)}
+.error-bar button{background:#fff;color:#FF4757;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-family:inherit}
+.hidden{display:none!important}
+.copied{color:#00D4AA!important;font-weight:600}
+@media(max-width:900px){.main{flex-direction:column}.grid{grid-template-columns:1fr}.creator{position:static;max-height:none}}
+@media(max-width:640px){.nav{padding:0 12px;gap:8px}.nav select{min-width:140px;font-size:.78rem}}
+</style>
+<script>
+(function(){
+  var t=localStorage.getItem('aipulse_theme');
+  if(t==='light') document.documentElement.style.background='#F5F5F5';
+})();
+</script>
+</head>
+<body>
+<nav class="nav">
+<div class="nav-logo">
+<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#6C63FF" fill-opacity=".15"/><path d="M18.5 5L11 17h5l-2.5 10L21 15h-5l2.5-10z" fill="#6C63FF" stroke="#6C63FF" stroke-width=".5" stroke-linejoin="round"/></svg>
+AI Pulse
+<span class="live-badge" style="margin-left:10px"><span class="live-dot"></span>LIVE</span>
+<span class="last-updated" id="lastUpdated"></span>
+</div>
+<div class="nav-center">
+<select id="topicSel">
+<option>Latest AI Tools</option><option>AI Image Generation</option><option>AI Video Tools</option>
+<option>AI Coding Assistants</option><option>AI Voice and Audio</option><option>AI for Productivity</option><option>AI Research Breakthroughs</option>
+</select>
+</div>
+<div class="nav-actions">
+<button class="nav-btn" id="themeBtn" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></button>
+<button class="nav-btn" id="settingsBtn" title="API Key settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<button class="nav-btn" id="refreshBtn" title="Refresh news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+</div>
+</nav>
+
+<div class="modal-bg hidden" id="modalBg">
+<div class="modal panel">
+<h2>Enter your Groq API Key</h2>
+<p>Get your free key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a></p>
+<input type="password" id="apiKeyInput" placeholder="gsk_...">
+<button class="btn btn-accent" style="width:100%" id="saveKeyBtn">Save & Continue</button>
+</div>
+</div>
+
+<div class="error-bar hidden" id="errorBar"><span id="errorMsg"></span><button id="retryBtn">Retry</button></div>
+
+<div class="main">
+<div class="feed">
+<div class="search-bar"><input type="text" id="searchInput" placeholder="Search tools, companies, features..."></div>
+<div class="pills" id="pills"></div>
+<div class="grid" id="newsGrid"></div>
+</div>
+<div class="creator">
+<div class="panel" id="creatorPanel">
+<h2>Post Creator</h2>
+<p style="font-size:.78rem;color:var(--muted);margin-bottom:14px">Select a news item → customize → download</p>
+
+<label>Platform</label>
+<div class="plat-btns">
+<button class="plat-btn active" data-plat="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5.5" fill="none"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>Instagram</button>
+<button class="plat-btn" data-plat="linkedin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>LinkedIn</button>
+<button class="plat-btn" data-plat="twitter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.28 4.28 0 0 0 1.88-2.37 8.59 8.59 0 0 1-2.72 1.04 4.27 4.27 0 0 0-7.29 3.9A12.13 12.13 0 0 1 3.15 4.8a4.27 4.27 0 0 0 1.32 5.7 4.2 4.2 0 0 1-1.93-.53v.05a4.27 4.27 0 0 0 3.42 4.19 4.23 4.23 0 0 1-1.93.07 4.28 4.28 0 0 0 3.99 2.97A8.57 8.57 0 0 1 2 19.54a12.1 12.1 0 0 0 6.56 1.92c7.88 0 12.2-6.53 12.2-12.2l-.01-.56A8.72 8.72 0 0 0 24 5.56a8.5 8.5 0 0 1-2.54.7z"/></svg>Twitter</button>
+</div>
+
+<label>Your Name / Brand</label>
+<input type="text" id="brandInput" placeholder="Your Brand Name">
+<label>Your Handle</label>
+<input type="text" id="handleInput" placeholder="@yourhandle">
+<label>Logo</label>
+<div style="border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;position:relative;margin-bottom:8px" id="logoZone">
+<span style="font-size:.78rem;color:var(--muted)" id="logoText">Click to upload PNG / JPG / SVG</span>
+<img id="logoPreview" style="max-width:48px;max-height:48px;border-radius:6px;display:none;margin:8px auto 0">
+<input type="file" accept="image/png,image/jpeg,image/svg+xml" style="position:absolute;inset:0;opacity:0;cursor:pointer" id="logoInput">
+</div>
+
+<label>Template</label>
+<div class="tmpl-grid">
+<div class="tmpl-box active" data-tmpl="minimal" style="background:#111;color:#888">Minimal</div>
+<div class="tmpl-box" data-tmpl="bold" style="background:#1a1a2e;color:#fff">Bold</div>
+<div class="tmpl-box" data-tmpl="gradient" style="background:linear-gradient(135deg,#6C63FF,#00D4AA);color:#fff">Gradient</div>
+<div class="tmpl-box" data-tmpl="light" style="background:#f5f5f5;color:#222">Light</div>
+</div>
+
+<label>Color Theme</label>
+<div class="colors">
+<div class="cswatch active" style="background:#6C63FF" data-color="#6C63FF"></div>
+<div class="cswatch" style="background:#00D4AA" data-color="#00D4AA"></div>
+<div class="cswatch" style="background:#FF6B35" data-color="#FF6B35"></div>
+<div class="cswatch" style="background:#FF2D78" data-color="#FF2D78"></div>
+<div class="cswatch" style="background:#4A9EFF" data-color="#4A9EFF"></div>
+<div class="cswatch" style="background:#FFB800" data-color="#FFB800"></div>
+</div>
+
+<label>Preview</label>
+<div class="preview-wrap" id="previewWrap">
+<div class="preview-card" id="previewCard" style="aspect-ratio:1/1">
+<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:.85rem">Select a news item to preview</div>
+</div>
+</div>
+
+<div class="export-btns">
+<button class="btn btn-accent" id="dlPng">Download PNG</button>
+<button class="btn btn-ghost" id="copyCaption">Copy Caption</button>
+<button class="btn btn-ghost" id="copyFull">Copy Full Post</button>
+</div>
+
+<div class="tips" id="tipsBox"><b>Instagram tips:</b> Best at 1080×1080. Post 11am–1pm. Use 20-30 hashtags. Keep text large and readable.</div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const LS=localStorage;
+let newsData=[],selectedItem=null,platform='instagram',template='minimal',accentColor='#6C63FF',logoDataUrl=null;
+
+// Theme
+function applyTheme(){
+  const t=LS.getItem('aipulse_theme')||'dark';
+  document.body.classList.toggle('light',t==='light');
+  const icon=t==='light'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  $('#themeBtn').innerHTML=icon;
+}
+applyTheme();
+$('#themeBtn').onclick=()=>{
+  const cur=LS.getItem('aipulse_theme')||'dark';
+  LS.setItem('aipulse_theme',cur==='dark'?'light':'dark');
+  applyTheme();
+};
+
+// Modal
+function showModal(){$('#modalBg').classList.remove('hidden')}
+function hideModal(){$('#modalBg').classList.add('hidden')}
+$('#settingsBtn').onclick=showModal;
+$('#saveKeyBtn').onclick=()=>{
+  const k=$('#apiKeyInput').value.trim();
+  if(k){LS.setItem('aipulse_groqkey',k);hideModal();fetchNews();}
+};
+$('#apiKeyInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#saveKeyBtn').click()});
+
+// Init key — pre-save provided key if none exists
+// No default key — user must provide their own via ⚙ Settings
+
+// Brand persistence
+$('#brandInput').value=LS.getItem('aipulse_brand')||'';
+$('#handleInput').value=LS.getItem('aipulse_handle')||'';
+$('#brandInput').oninput=function(){LS.setItem('aipulse_brand',this.value);renderPreview()};
+$('#handleInput').oninput=function(){LS.setItem('aipulse_handle',this.value);renderPreview()};
+
+// Logo upload
+$('#logoInput').onchange=function(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    logoDataUrl=ev.target.result;
+    $('#logoPreview').src=logoDataUrl;$('#logoPreview').style.display='block';
+    $('#logoText').textContent=file.name;
+    renderPreview();
+  };reader.readAsDataURL(file);
+};
+
+// Pills
+const cats=['All','New Tool','New Model','Update','Feature','Research'];
+let activeCat='All';
+const pillsEl=$('#pills');
+cats.forEach(c=>{
+  const b=document.createElement('button');b.className='pill'+(c==='All'?' active':'');
+  b.textContent=c;b.onclick=()=>{activeCat=c;$$('.pill').forEach(p=>p.classList.remove('active'));b.classList.add('active');filterCards()};
+  pillsEl.appendChild(b);
+});
+
+// Search
+$('#searchInput').oninput=()=>filterCards();
+
+function filterCards(){
+  const q=$('#searchInput').value.toLowerCase();
+  $$('.news-card').forEach(card=>{
+    const d=JSON.parse(card.dataset.item);
+    const matchCat=activeCat==='All'||d.category===activeCat;
+    const matchSearch=!q||[d.title,d.company,d.description,...(d.features||[])].join(' ').toLowerCase().includes(q);
+    card.style.display=matchCat&&matchSearch?'':'none';
+  });
+}
+
+// Skeletons
+function showSkeletons(){
+  const g=$('#newsGrid');g.innerHTML='';
+  for(let i=0;i<9;i++){
+    g.innerHTML+=`<div class="skel"><div class="skel-line w40"></div><div class="skel-line w80"></div><div class="skel-line w100"></div><div class="skel-line w100"></div><div class="skel-line w60"></div><div class="skel-line w40"></div><div class="skel-line w80"></div></div>`;
+  }
+}
+
+// Badge class
+function badgeCls(cat){
+  const m={'New Tool':'badge-nt','New Model':'badge-nm','Update':'badge-up','Feature':'badge-ft','Research':'badge-rs','Acquisition':'badge-ac'};
+  return m[cat]||'badge-nt';
+}
+
+// Render cards
+function renderCards(data){
+  newsData=data;const g=$('#newsGrid');g.innerHTML='';
+  data.forEach((item,i)=>{
+    const card=document.createElement('div');
+    card.className='card news-card';card.dataset.item=JSON.stringify(item);
+    const featsHtml=(item.features||[]).map(f=>`<span class="chip">${f}</span>`).join('');
+    const url=item.url&&item.url.startsWith('http')?item.url:'https://'+item.url;
+    card.innerHTML=`
+      <div class="card-top"><span class="badge ${badgeCls(item.category)}">${item.category||'New Tool'}</span><span class="card-company">${item.company||''}</span></div>
+      <div class="card-title">${item.title||'Untitled'}</div>
+      ${item._source?'<div class="card-source">via '+item._source+'</div>':''}
+      <div class="card-desc">${item.description||''}</div>
+      <div class="card-unique"><small>What makes it unique</small><p>${item.uniqueFeature||''}</p></div>
+      <div class="chips">${featsHtml}</div>
+      <div class="card-bottom">
+        <a href="${url}" target="_blank" rel="noopener noreferrer">Official Site ↗</a>
+        <div class="card-btns">
+          <button class="btn btn-accent create-btn" data-idx="${i}">Create Post</button>
+          <button class="btn btn-ghost copy-btn" data-idx="${i}">Quick Copy</button>
+        </div>
+      </div>`;
+    g.appendChild(card);
+  });
+  // Bind buttons
+  $$('.create-btn').forEach(b=>b.onclick=function(){
+    selectedItem=newsData[+this.dataset.idx];renderPreview();
+    if(window.innerWidth<900)$('.creator').scrollIntoView({behavior:'smooth'});
+  });
+  $$('.copy-btn').forEach(b=>b.onclick=function(){
+    const item=newsData[+this.dataset.idx];
+    const txt=`${item.title} by ${item.company}\n\n${item.description}\n\nUnique: ${item.uniqueFeature}\n\nFeatures: ${(item.features||[]).join(', ')}\n\n${item.url||''}`;
+    navigator.clipboard.writeText(txt).then(()=>{this.textContent='Copied!';this.classList.add('copied');setTimeout(()=>{this.textContent='Quick Copy';this.classList.remove('copied')},1500)});
+  });
+  filterCards();
+}
+
+// --- REAL NEWS SOURCES ---
+const RSS_FEEDS = [
+  'https://techcrunch.com/category/artificial-intelligence/feed/',
+  'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml',
+  'https://feeds.arstechnica.com/arstechnica/technology-lab',
+  'https://venturebeat.com/category/ai/feed/'
+];
+const TOPIC_QUERIES = {
+  'Latest AI Tools':'AI tool launch',
+  'AI Image Generation':'AI image generation',
+  'AI Video Tools':'AI video generation sora',
+  'AI Coding Assistants':'AI coding copilot',
+  'AI Voice and Audio':'AI voice audio music',
+  'AI for Productivity':'AI productivity agent',
+  'AI Research Breakthroughs':'AI research breakthrough'
+};
+
+// Fetch real headlines from HN Algolia + RSS
+async function fetchRealHeadlines(topic){
+  const headlines = [];
+  const q = TOPIC_QUERIES[topic] || 'artificial intelligence';
+
+  // Source 1: Hacker News Algolia — sorted by date for recency
+  try {
+    const hnRes = await fetch(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=12`);
+    if(hnRes.ok){
+      const hn = await hnRes.json();
+      (hn.hits||[]).forEach(h => {
+        if(h.title && h.url) headlines.push({
+          title: h.title,
+          url: h.url,
+          source: 'Hacker News',
+          date: h.created_at,
+          points: h.points||0,
+          comments: h.num_comments||0
+        });
+      });
+    }
+  } catch(e){ console.warn('HN fetch failed:', e); }
+
+  // Source 2: RSS feeds via rss2json
+  for(const feed of RSS_FEEDS){
+    try {
+      const rssRes = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed)}&count=6`);
+      if(rssRes.ok){
+        const rss = await rssRes.json();
+        if(rss.status==='ok' && rss.items){
+          rss.items.forEach(item => {
+            if(item.title) headlines.push({
+              title: item.title,
+              url: item.link||item.guid||'',
+              source: rss.feed?.title||'RSS',
+              date: item.pubDate,
+              description: (item.description||'').replace(/<[^>]*>/g,'').substring(0,300)
+            });
+          });
+        }
+      }
+    } catch(e){ console.warn('RSS fetch failed:', e); }
+  }
+
+  // Deduplicate by title similarity & sort by date
+  const seen = new Set();
+  const unique = headlines.filter(h => {
+    const key = h.title.toLowerCase().replace(/[^a-z0-9]/g,'').substring(0,40);
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  unique.sort((a,b) => new Date(b.date||0) - new Date(a.date||0));
+  return unique.slice(0, 15);
+}
+
+// Use Groq to enrich real headlines into card format
+async function fetchNews(){
+  const key=LS.getItem('aipulse_groqkey');
+  if(!key){showModal();return}
+  const topic=$('#topicSel').value;
+  showSkeletons();$('#errorBar').classList.add('hidden');
+  $('#refreshBtn').classList.add('spinning');
+  try{
+    // Step 1: Get REAL headlines
+    const realHeadlines = await fetchRealHeadlines(topic);
+    if(realHeadlines.length === 0) throw new Error('Could not fetch any live news. Check your internet connection.');
+
+    const headlinesSummary = realHeadlines.map((h,i) =>
+      `${i+1}. "${h.title}" — Source: ${h.source} — URL: ${h.url}${h.description ? ' — Snippet: '+h.description : ''}`
+    ).join('\n');
+
+    // Step 2: Send real headlines to Groq to structure them
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({
+        model:'llama-3.3-70b-versatile',max_tokens:3000,temperature:0.3,
+        messages:[
+          {role:'system',content:'You are a news formatter. You receive REAL news headlines and structure them into JSON. Do NOT invent news. Respond ONLY with a raw JSON array, no markdown, no backticks.'},
+          {role:'user',content:`Here are REAL AI news headlines from today. Format the top 9 most interesting ones into a JSON array. Each object must have: title (the real headline), company (extract the company/org from headline, or "AI Community"), category (one of: New Tool, New Model, Update, Feature, Research, Acquisition), description (2-3 sentence summary based on the headline and snippet - stay factual), uniqueFeature (one sentence about what makes this newsworthy), features (array of 3 relevant topic tags), whyItMatters (one sentence on impact), url (the EXACT original URL from the list).\n\nHEADLINES:\n${headlinesSummary}`}
+        ]
+      })
+    });
+    if(!res.ok){const e=await res.text();throw new Error(`API ${res.status}: ${e.substring(0,200)}`);}
+    const json=await res.json();
+    const txt=(json.choices&&json.choices[0]&&json.choices[0].message&&json.choices[0].message.content)||'';
+    const match=txt.match(/\[[\s\S]*\]/);
+    if(!match)throw new Error('Could not parse AI response');
+    const arr=JSON.parse(match[0]);
+    if(!Array.isArray(arr))throw new Error('Response is not an array');
+    // Add fetch timestamp & map source from original headlines
+    const hlMap = {};
+    realHeadlines.forEach(h => { hlMap[h.url] = h.source; });
+    arr.forEach(item => {
+      item._fetchedAt = new Date().toISOString();
+      item._source = hlMap[item.url] || '';
+    });
+    renderCards(arr);
+    // Update timestamp
+    const now = new Date();
+    $('#lastUpdated').textContent = '· Updated ' + now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }catch(err){
+    showError(err.message);
+    $('#newsGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">Failed to load news. Check your API key and internet, then retry.</div>';
+  }finally{$('#refreshBtn').classList.remove('spinning')}
+}
+
+function showError(msg){
+  $('#errorMsg').textContent=msg;$('#errorBar').classList.remove('hidden');
+}
+$('#retryBtn').onclick=()=>fetchNews();
+$('#refreshBtn').onclick=()=>fetchNews();
+$('#topicSel').onchange=()=>fetchNews();
+
+// Platform selection
+$$('.plat-btn').forEach(b=>b.onclick=function(){
+  $$('.plat-btn').forEach(x=>x.classList.remove('active'));this.classList.add('active');
+  platform=this.dataset.plat;renderPreview();updateTips();
+});
+
+// Template selection
+$$('.tmpl-box').forEach(b=>b.onclick=function(){
+  $$('.tmpl-box').forEach(x=>x.classList.remove('active'));this.classList.add('active');
+  template=this.dataset.tmpl;renderPreview();
+});
+
+// Color selection
+$$('.cswatch').forEach(b=>b.onclick=function(){
+  $$('.cswatch').forEach(x=>x.classList.remove('active'));this.classList.add('active');
+  accentColor=this.dataset.color;renderPreview();
+});
+
+// Category emoji map
+function catEmoji(cat){
+  const m={'New Tool':'🛠️','New Model':'🧠','Update':'🔄','Feature':'✨','Research':'🔬','Acquisition':'🤝'};return m[cat]||'🤖';
+}
+
+// Template styles
+function tmplStyle(){
+  const s={
+    minimal:{bg:'#111',text:'#f0f0f0',mutedC:'#888'},
+    bold:{bg:'#1a1a2e',text:'#fff',mutedC:'#aaa'},
+    gradient:{bg:`linear-gradient(135deg,${accentColor},${accentColor}33)`,text:'#fff',mutedC:'rgba(255,255,255,.7)'},
+    light:{bg:'#f8f8f8',text:'#111',mutedC:'#666'}
+  };return s[template]||s.minimal;
+}
+
+// Aspect ratios
+function aspectRatio(){return{instagram:'1/1',linkedin:'1.91/1',twitter:'16/9'}[platform]||'1/1'}
+
+// Render preview
+function renderPreview(){
+  const card=$('#previewCard');
+  if(!selectedItem){card.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:.85rem">Select a news item to preview</div>';return}
+  const st=tmplStyle();const it=selectedItem;
+  const brand=$('#brandInput').value||'AI Pulse';const handle=$('#handleInput').value||'@aipulse';
+  const bgStyle=st.bg.includes('gradient')?`background:${st.bg}`:`background:${st.bg}`;
+  const logoHtml=logoDataUrl?`<img src="${logoDataUrl}" style="width:100%;height:100%;object-fit:cover">`:`<span style="font-size:1rem">${catEmoji(it.category)}</span>`;
+  const featsHtml=(it.features||[]).map(f=>`<li style="color:${st.text}">${f}</li>`).join('');
+  const url=it.url||'';
+
+  card.style.aspectRatio=aspectRatio();
+  card.innerHTML=`
+    <div style="${bgStyle};padding:24px;height:100%;display:flex;flex-direction:column;justify-content:space-between;border-radius:8px;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="width:36px;height:36px;border-radius:8px;background:${accentColor};display:flex;align-items:center;justify-content:center;overflow:hidden">${logoHtml}</div>
+        <div style="text-align:right"><b style="color:${st.text};font-size:.82rem;display:block">${brand}</b><span style="color:${st.mutedC};font-size:.7rem">${handle}</span></div>
+      </div>
+      <div style="text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:2.2rem;margin-bottom:4px">${catEmoji(it.category)}</div>
+        <div style="font-size:1.2rem;font-weight:800;color:${st.text};margin:6px 0">${it.title}</div>
+        <div style="font-size:.75rem;color:${st.mutedC};margin-bottom:10px">${it.description?it.description.split('.')[0]+'.':''}</div>
+        <ul style="list-style:none;text-align:left;max-width:260px;margin:0 auto">${featsHtml}</ul>
+      </div>
+      <div>
+        <div style="font-style:italic;font-size:.72rem;color:${st.mutedC};text-align:center;margin-bottom:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:8px">"${it.whyItMatters||''}"</div>
+        <div style="display:flex;justify-content:space-between;font-size:.6rem;color:${st.mutedC}"><span>${handle}</span><span>${url}</span></div>
+      </div>
+    </div>`;
+}
+
+// Tips
+function updateTips(){
+  const tips={
+    instagram:'<b>Instagram:</b> 1080×1080px square. Post 11am–1pm. Use 20-30 hashtags. Keep text large, visual-first.',
+    linkedin:'<b>LinkedIn:</b> 1200×627px landscape. Post Tue-Thu 8-10am. Professional tone, start with a hook. Ask a question.',
+    twitter:'<b>Twitter:</b> 1600×900px. Post 8-10am or 6-9pm. Under 280 chars, punchy, 2-3 hashtags max.'
+  };$('#tipsBox').innerHTML=tips[platform]||tips.instagram;
+}
+
+// Export PNG
+$('#dlPng').onclick=async function(){
+  if(!selectedItem)return;
+  const el=$('#previewCard');
+  try{
+    const canvas=await html2canvas(el,{backgroundColor:null,scale:2,useCORS:true});
+    const link=document.createElement('a');
+    link.download=`${selectedItem.title.replace(/\s+/g,'_')}_${platform}.png`;
+    link.href=canvas.toDataURL();link.click();
+  }catch(e){alert('Export failed: '+e.message)}
+};
+
+// Generate caption
+function genCaption(){
+  if(!selectedItem)return'';const it=selectedItem;const handle=$('#handleInput').value||'@aipulse';
+  if(platform==='instagram'){
+    return `🚀 ${it.title} just dropped and it's a game changer!\n\n${it.description}\n\n✨ What makes it unique:\n${it.uniqueFeature}\n\n🔥 Key features:\n${(it.features||[]).map(f=>'• '+f).join('\n')}\n\n💡 ${it.whyItMatters}\n\n🔗 Check it out: ${it.url||''}\n\n${handle}\n\n#AI #AITools #ArtificialIntelligence #TechNews #Innovation #${it.title.replace(/\s+/g,'')} #FutureTech #MachineLearning #DeepLearning #Tech`;
+  }
+  if(platform==='linkedin'){
+    return `${it.title} is changing how we think about ${it.category.toLowerCase()}.\n\nHere's why it matters:\n\n${it.description}\n\n→ ${it.uniqueFeature}\n\nKey capabilities:\n${(it.features||[]).map(f=>'• '+f).join('\n')}\n\n${it.whyItMatters}\n\nWhat do you think — will this reshape the industry?\n\n${it.url||''}\n\n#AI #Innovation #Technology`;
+  }
+  // Twitter
+  const tw=`🚀 ${it.title} by ${it.company}: ${it.uniqueFeature} ${it.url||''} #AI #${it.title.replace(/\s+/g,'')}`;
+  return tw.length>280?tw.substring(0,277)+'...':tw;
+}
+
+$('#copyCaption').onclick=function(){
+  const txt=genCaption();if(!txt)return;
+  navigator.clipboard.writeText(txt).then(()=>{this.textContent='Copied!';this.classList.add('copied');setTimeout(()=>{this.textContent='Copy Caption';this.classList.remove('copied')},1500)});
+};
+$('#copyFull').onclick=function(){
+  if(!selectedItem)return;
+  const txt=genCaption()+'\n\n---\n[Image: Branded post card featuring '+selectedItem.title+' with key features and quote. '+platform+' format.]';
+  navigator.clipboard.writeText(txt).then(()=>{this.textContent='Copied!';this.classList.add('copied');setTimeout(()=>{this.textContent='Copy Full Post';this.classList.remove('copied')},1500)});
+};
+
+// Init
+if(LS.getItem('aipulse_groqkey'))fetchNews();
+updateTips();
+})();
+</script>
+</body>
+</html>
